@@ -1,0 +1,47 @@
+GET http://localhost:3000/api/v1/users
+
+###
+
+GET http://localhost:3000/api/v1/users/1
+
+###
+
+POST http://localhost:3000/api/v1/users
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phone": "+1-555-0111",
+  "website": "johndoe.dev",
+  "company": "TechNova",
+  "city": "New York"
+}
+
+###
+
+PATCH http://localhost:3000/api/v1/users/2
+Content-Type: application/json
+
+{
+  "city": "Seattle",
+  "company": "SGA"
+}
+
+###
+
+PUT http://localhost:3000/api/v1/users/3
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example1.com",
+  "phone": "+1-555-0111",
+  "website": "johndoe.dev",
+  "company": "TechNova",
+  "city": "New York"
+}
+
+###
+
+DELETE http://localhost:3000/api/v1/users/3

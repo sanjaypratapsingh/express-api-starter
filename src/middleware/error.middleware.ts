@@ -1,31 +1,56 @@
 import { Request, Response, NextFunction } from "express";
+import { AppError } from "../errors/AppError.js";
 
-export interface AppError extends Error {
-  statusCode?: number;
-  isOperational?: boolean;
-}
-
+/**
+ * Global error handling middleware.
+ * Catches all errors and returns appropriate HTTP responses.
+ * Includes stack traces in development environment.
+ *
+ * @param err - Error object
+ * @param req - Express request object
+ * @param res - Express response object
+ * @param next - Express next function
+ */
 export const errorHandler = (
-  err: AppError,
+  err: Error,
   req: Request,
   res: Response,
   next: NextFunction
 ) => {
-  const statusCode = err.statusCode || 500;
-  const isDevelopment = process.env.NODE_ENV === "development";
+  if (err instanceof AppError) {
+    const isDevelopment = process.env.NODE_ENV === "development";
 
+    const response: {
+      success: false;
+      message: string;
+      stack?: string;
+    } = {
+      success: false,
+      message: err.message,
+    };
+
+    if (isDevelopment) {
+      response.stack = err.stack;
+    }
+
+    return res.status(err.statusCode).json(response);
+  }
+
+  // For non-operational errors
+  const isDevelopment = process.env.NODE_ENV === "development";
   const response: {
     success: false;
     message: string;
     stack?: string;
   } = {
     success: false,
-    message: err.message || "Internal Server Error",
+    message: "Internal Server Error",
   };
 
   if (isDevelopment) {
+    response.message = err.message;
     response.stack = err.stack;
   }
 
-  res.status(statusCode).json(response);
+  res.status(500).json(response);
 };
